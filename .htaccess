@@ -1,0 +1,18 @@
+# account-files-deny 2026-10-26
+Options -Indexes
+<FilesMatch "(^\.|\.bak($|_|\.)|\.old$|\.orig$|\.save$|\.swp$|~$|\.log$|\.sql$|\.gz$|\.tgz$|\.zip$)">
+Require all denied
+</FilesMatch>
+# /account-files-deny
+# --- canonical host + forced HTTPS (rewritten 2026-10-24, Site 06 audit; replaces legacy 3-rule HTTPS block) ---
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.bppltd\.co\.uk$ [NC]
+RewriteRule ^(.*)$ https://bppltd.co.uk/$1 [R=301,L]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L,QSA]
+# stale homepage copy kept on disk, no longer served: 301 to the canonical homepage
+RewriteRule ^index_backup_.*\.html$ https://bppltd.co.uk/ [R=301,L]
+</IfModule>
+# --- end canonical host + forced HTTPS ---
